@@ -56,6 +56,8 @@ travelplanner/server.py        local web server and JSON API (standard library o
 travelplanner/experiments.py   E1 and E2, optional figures
 data/japan_travel_dataset.json owner-supplied master dataset (12 cities, 135 places, schema 2.0.0)
 web/index.html, web/styles.css, web/app.js   single-page UI, plain HTML/CSS/JS, no build step
+notebooks/                     optional worked-example notebook; notebook-only dependencies
+requirements-notebook.txt      optional pinned Jupyter and Matplotlib dependencies
 tests/test_models_config.py
 tests/test_knowledge.py
 tests/test_expert.py
@@ -286,6 +288,7 @@ Order is R1, R2, R3, R5, R6, R4 (R4 needs the day window from R1). R1 to R5 keep
 
 ```python
 def default_rules(cfg: Config) -> list[Rule]
+def matches_interest(place: Place, interests) -> bool  # exact category id only
 def apply_rules(places, age_group, interests, cfg) -> dict
 # returns {"candidates": [Place with value set], "day_start_min": int, "day_end_min": int,
 #          "travel_factor": float, "removed": {name: rule_id}, "fired": [rule ids]}
@@ -452,9 +455,9 @@ def plan_to_dict(plan: Plan) -> dict      # JSON-safe form used by the web API (
 CLI:
 
 ```
-python -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult [--interests shrine,market] [--algorithm astar|greedy] [--data data/japan_travel_dataset.json]
-python -m travelplanner.server [--port 8000] [--data data/japan_travel_dataset.json]   # web UI at http://127.0.0.1:8000
-python -m travelplanner.cli --city tokyo --days 3 --age adult        # same as --route tokyo:3
+python3 -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult [--interests shrine,market] [--algorithm astar|greedy] [--data data/japan_travel_dataset.json]
+python3 -m travelplanner.server [--port 8000] [--data data/japan_travel_dataset.json]   # web UI at http://127.0.0.1:8000
+python3 -m travelplanner.cli --city tokyo --days 3 --age adult        # same as --route tokyo:3
 ```
 
 `--route` and `--city/--days` are mutually exclusive; one of them is required.
@@ -475,6 +478,7 @@ Test-first for search. Use `pytest`; no plotting backend needed for core tests.
 | `test_planner` | Invariants below on single- and multi-city plans (1, 3, 5 days); senior plans have no high-effort place; first day of each later city starts at `day_start_min` plus the transfer; empty days are listed; route validation errors (duplicate city, unknown city, too many cities, too many days, bad age group, unknown interest id); selecting interests raises the number of stops in those categories on a seeded case (Tokyo, museum + park + garden); an empty interest set gives the same plan as before; `--city tokyo --days 3` and `--route tokyo:3` give the same plan |
 | `test_cli` | Runs with `--route`, with `--city/--days`, and with `--interests`; exit code 2 on invalid input; output contains the totals line and a transfer line for a two-city route |
 | `test_server` | Start the server on an ephemeral port in a thread and call it with `urllib`: `/` and the two static files return 200 and nothing else on disk is served (path traversal returns 404); `/api/cities` lists 12 cities; `/api/categories?cities=tokyo` matches `category_pool`; `/api/plan` returns the same itinerary as `plan_trip` for the same input; bad input (unknown city, unknown interest, bad JSON, oversized body) returns 400 with an `error` field; no network access other than localhost |
+| `test_notebook` | Standard-library checks for notebook JSON, code-cell syntax, allowed imports, existing package APIs, and fixed scenario constants; executes with `nbclient` only when available |
 
 **Plan invariants (assert on every full plan in tests):** each day's last `end_min <= day_end`; each stop's `start_min >= open` and `end_min <= close`; every stop belongs to its day's city; no place `id` appears twice across the whole trip; stops are in time order and start no earlier than the day's `start_min`; the first day in every city after the first carries a `Transfer` and its `start_min` equals `day_start_min + transfer.minutes`; the total equals the sum of day values; trip days are numbered 1..N with no gaps.
 
@@ -665,3 +669,15 @@ A single page in three steps. Plain HTML, CSS, and JavaScript; no framework, no 
 5. Light and dark themes both pass the contrast rule; reduced motion stops all animation.
 6. Two-city route with interests produces an itinerary matching the CLI output for the same input.
 7. Error cases show a clear message: no city selected, too many days, server stopped.
+
+## 17. Walkthrough notebook
+
+`notebooks/Tabi_Planner_Walkthrough.ipynb` is an optional, offline worked example for a teammate who has not opened the source. It reuses the public package API and adds no planner behaviour. It must run from the repository root or `notebooks/` by locating the parent containing `travelplanner/`.
+
+The fixed scenario is an adult traveller, just landed, for five days: Tokyo 2 days, Kyoto 2 days, Osaka 1 day; interests are `shrine`, `museum`, `park`, and `market`, with labels loaded from the dataset. Matching is exact category id, so `art_museum` and `science_museum` are separate categories and are not boosted by `museum`.
+
+Notebook sections, in order: input; pipeline order; Tokyo raw data; expert rules and values; Tokyo Day 1 A* search and Greedy comparison; a graph map and `FuncAnimation`; whole-trip formatted output, checks, transfer calculation, per-day table, maps and timeline; interests on/off comparison; A* versus Greedy for the trip; code-location guide; five-sentence spoken explanation; and the algorithm-justification text from Section 14.
+
+Each section has a short plain-language explanation, code, and a rendered table or figure. Use package results for all reported values, `Config` for tunables, and the package's category matching rule. Figures use a colour-blind-safe palette, redundant non-colour cues, readable labels, coordinate aspect correction, and margins. Label travel minutes within stop labels; put labels under stop markers; distinguish prior-day visits with an x; offset close city labels; keep the timeline legend outside the bars. The animation uses Matplotlib `FuncAnimation` rendered with `to_jshtml`, with no ipywidgets.
+
+The notebook is deterministic and offline. It writes no files except the notebook itself and outputs under `results/`. Keep the notebook under about 3 MB including outputs; reduce animation dimensions, DPI, or frame count if needed. Do not copy planner logic, add dependencies to the package, or add a search algorithm.

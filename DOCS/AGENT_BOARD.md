@@ -2,7 +2,7 @@
 
 The shared whiteboard. Every agent reads this before starting and updates it before stopping (protocol: `RULES.md` Section 8). Newest log entries go at the top of the Activity Log.
 
-**Last updated:** 2026-11-14 by Codex (Phase 4 planner and CLI)
+**Last updated:** 2026-11-22 by Codex (walkthrough notebook)
 
 ---
 
@@ -25,10 +25,11 @@ The shared whiteboard. Every agent reads this before starting and updates it bef
 | 3 | `greedy.py` and `astar.py` (M3, M2) | DONE | 88 passed | 2026-11-14 | Oracle verified on 30 seeded cases; all 36 real city/age runs under 1 sec |
 | 4 | `planner.py` and `cli.py` | DONE | 116 passed | 2026-11-14 | Multi-city pipeline, formatted output, route/interest validation, CLI |
 | 4B | Interests and local web UI (`server.py`, `web/`) | DONE | 125 passed | 2026-11-14 | API and browser flow complete; checklist logged, spoken screen-reader output not manually verified |
+| 5B | Worked-example notebook | IN PROGRESS | 130 passed, 1 skipped | 2026-11-22 | Notebook structure checks pass; execution and visual review await optional dependencies, which could not be installed in this environment |
 | 5 | `experiments.py`, report material | NOT STARTED | 0 | n/a | E1, E2, E3 |
 | 6 | Optional extras | NOT STARTED | 0 | n/a | Only after Phase 5 |
 
-Full-suite test count: **125 passed** (`python3 -m pytest -q`). `.venv/bin/pytest` is unavailable in this workspace.
+Full-suite test count: **130 passed, 1 skipped** (`python3 -m pytest -q`); the optional notebook execution test skipped because `nbconvert` is unavailable. Existing server tests required localhost socket permission. `.venv/bin/pytest` is unavailable in this workspace.
 
 ## 3. Repo map
 
@@ -57,6 +58,9 @@ tests/test_planner.py
 tests/test_cli.py
 tests/test_server.py
 web/index.html, web/styles.css, web/app.js   three-step interest-bubble itinerary UI, plain HTML/CSS/JS
+notebooks/Tabi_Planner_Walkthrough.ipynb  optional five-day worked example
+requirements-notebook.txt       pinned, optional notebook-only dependencies
+tests/test_notebook.py          stdlib structural checks; optional nbconvert execution
 results/                       output directory
 README.md, CHANGELOG.md, requirements.txt, pytest.ini, .gitignore
 ```
@@ -64,13 +68,14 @@ README.md, CHANGELOG.md, requirements.txt, pytest.ini, .gitignore
 ## 4. Commands
 
 ```bash
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate && python3 -m pip install -r requirements.txt
 .venv/bin/pytest -q
 .venv/bin/pytest -q tests/test_astar.py
-python -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult   # Phase 4
-python -m travelplanner.cli --city tokyo --days 3 --age adult             # Phase 4, single city
-python -m travelplanner.server                                      # Phase 4B, http://127.0.0.1:8000
-python -m travelplanner.experiments                                 # Phase 5
+python3 -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult   # Phase 4
+python3 -m travelplanner.cli --city tokyo --days 3 --age adult             # Phase 4, single city
+python3 -m travelplanner.server                                      # Phase 4B, http://127.0.0.1:8000
+python3 -m travelplanner.experiments                                 # Phase 5
+python3 -m pip install -r requirements-notebook.txt && jupyter notebook notebooks/Tabi_Planner_Walkthrough.ipynb  # optional
 ```
 
 ## 5. Conventions (short form; full list in `Design_Doc.md` Section 3)
@@ -89,7 +94,8 @@ python -m travelplanner.experiments                                 # Phase 5
 |---|---|---|---|
 | OI-1 | Confirm with the instructor that this project is acceptable, and what the report and viva require | Owner | Open |
 | OI-2 | Which cities are in scope | Owner | Closed: the master dataset has 12 cities and the user supplies the route (D-013, D-015) |
-| OI-5 | Interest bubbles match one exact category id (58 fine-grained ids, for example `temple` and `temple_garden` are separate). Decide whether to keep that or group related categories into broader bubbles (FE-13) | Owner | Open, default is exact (D-019) |
+| OI-5 | Interest bubbles match one exact category id (58 fine-grained ids, for example `temple` and `temple_garden` are separate). Decide whether to keep that or group related categories into broader bubbles (FE-13) | Owner | Closed: exact category id retained (D-026) |
+| OI-6 | Instructor requested additional implementable search algorithms or an explanation; owner will discuss the existing algorithm choice with the instructor | Owner | Open, owner-controlled; no algorithm changes |
 | OI-3 | Verify the dataset (hours, coordinates, durations) against official sources for the cities used in the demo; scores are editorial estimates | Owner | Open |
 | OI-4 | Choose the additional high-effort Tokyo seed place | Owner | Closed: obsolete, the dataset has 18 Tokyo places |
 
@@ -121,6 +127,8 @@ python -m travelplanner.experiments                                 # Phase 5
 | D-022 | The bubble pool shows only categories that have at least one place in the chosen cities; bubble size follows the place count (tiers 1, 2 to 3, 4 or more) | 2026-11-13 |
 | D-023 | `DayPlan.approximate` records use of the candidate cap; `Plan` retains city and selected-interest labels so `format_plan` works with custom dataset paths. An empty transfer day keeps its late `start_min`/`end_min`, even when arrival is after the nominal day end | 2026-11-14 |
 | D-024 | The web server caches a `load_dataset_bundle` result at startup and passes it to trip planning, so requests do not reread the dataset. `City.region` supplies the city-picker API's region field | 2026-11-14 |
+| D-025 | Approve the worked-example notebook; Jupyter and Matplotlib are optional, notebook-only dependencies and are not required by package, CLI, server, or CI | 2026-11-22 |
+| D-026 | Interest matches are exact on `place.category`; tags do not create matches. R6 remains a soft value bonus, not a filter | 2026-11-22 |
 
 ## 8. Gotchas
 
@@ -141,6 +149,20 @@ python -m travelplanner.experiments                                 # Phase 5
 - **Late-start days:** R4 uses the nominal day start, so a late arrival day just finds fewer feasible places in the search; do not add a second filter for it.
 
 ## 9. Activity log (newest first)
+
+### 2026-11-22 | Codex | Diagnose notebook kernel import failure
+- Did: moved Matplotlib imports out of the core setup cell so the dataset, `cfg`, profile, and planner APIs initialize before plotting; added a kernel-specific install diagnostic and instructions to launch Jupyter with the same interpreter.
+- Files: `notebooks/Tabi_Planner_Walkthrough.ipynb`, `tests/test_notebook.py`, `README.md`, `DOCS/Tech_Stack_DOC.md`, `DOCS/PROJECT_MEMORY.md`, this board.
+- Verified: `python3 -m pytest -q tests/test_notebook.py` -> 4 passed, 1 skipped; `python3 -m pytest -q` -> 130 passed, 1 skipped; `git diff --check` passed. Execution still skips because `nbconvert` is not installed in this environment.
+- Notes: user traceback confirms `matplotlib` is missing from the active kernel. The `cfg` NameError follows because the import error aborted the original cell before `cfg = Config()` ran. Optional dependency installation stalled downloading Matplotlib; no runtime notebook failure beyond the missing dependency was reproduced.
+- Next: install `requirements-notebook.txt` into the Python environment printed by the notebook setup cell, restart the kernel, and run all cells.
+
+### 2026-11-22 | Codex | Add the worked-example notebook
+- Did: documented Phase 5B; added the Tokyo–Kyoto–Osaka walkthrough and notebook checks; made R6 and plan interest labels use one exact-category helper; corrected README commands and matching description.
+- Files: `DOCS/PRD.md`, `DOCS/Design_Doc.md`, `DOCS/Tech_Stack_DOC.md`, `DOCS/Roadmap.md`, `DOCS/AGENT_BOARD.md`, `DOCS/PROJECT_MEMORY.md`, `README.md`, `CHANGELOG.md`, `travelplanner/expert.py`, `travelplanner/planner.py`, `tests/test_expert.py`, `tests/test_notebook.py`, `notebooks/Tabi_Planner_Walkthrough.ipynb`, `requirements-notebook.txt`.
+- Verified: `python3 -m pytest -q` -> 130 passed, 1 skipped (full suite needed localhost socket permission; optional notebook-execution test skipped); `python3 -m pytest -q tests/test_expert.py tests/test_notebook.py` -> 11 passed, 1 skipped; `git diff --check` passed.
+- Notes: notebook execution and visual review were not run because Jupyter/Matplotlib are absent and PyPI downloads stalled. Notebook JSON, syntax, imports, API names, and scenario checks pass. Dataset unchanged.
+- Next: execute from the repository root and `notebooks/` where the optional dependencies are available, inspect visuals, then close Phase 5B.
 
 ### 2026-11-14 | Antigravity | Phase 4B UI review, accessibility, CLS fixes, and city grouping
 - Did: reviewed Phase 4B against PRD, Design_Doc Section 16, and Roadmap. Identified and fixed: (1) keyboard focus loss on city selection and route reorder/stepper changes by updating attributes in place and restoring focus; (2) layout shift (CLS 15.8px) on interest bubbles by using fixed-width checkmark with visibility toggle; (3) grouped day cards by city under `.city-group` with `.city-group-heading` and placed transfer rows between cities per Section 16.3; (4) step transition focus management onto step headings (`tabindex="-1"`) with reduced-motion check; (5) trip validation message capitalization; (6) synchronized Roadmap checkboxes for P3, P4, P4B and retired `(planned)` tag on `tests/test_server.py`.

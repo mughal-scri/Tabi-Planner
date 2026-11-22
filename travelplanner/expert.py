@@ -14,11 +14,13 @@ class Rule:
     action: Callable[[dict], bool]
 
 
+def matches_interest(place: Place, interests: tuple[str, ...] | list[str] | frozenset[str]) -> bool:
+    """Return whether a place's category id is one the traveller selected."""
+    return place.category in interests
+
+
 def default_rules(cfg: Config) -> list[Rule]:
     """Return the ordered M1 rule pipeline; each rule reports whether it changed facts."""
-
-    def matches_interest(place: Place, interests: frozenset[str]) -> bool:
-        return place.category in interests or bool(set(place.tags).intersection(interests))
 
     def set_day_window(facts: dict) -> bool:
         end = cfg.day_start_min + 60 * cfg.day_hours[facts["age_group"]]

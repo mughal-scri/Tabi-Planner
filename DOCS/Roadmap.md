@@ -56,7 +56,7 @@ Goal: multi-city, multi-day planning, formatted output, command-line entry point
 - [x] P4.3 `cli.py`: `--route` and `--city/--days` (mutually exclusive), `--age`, `--interests`, `--algorithm`, `--data`; exit code 2 on bad input
 - [x] P4.4 Tests: invariants on full single- and multi-city plans (1, 3, 5 days, all age groups); route and interest validation errors; interests raise matching stops; single-city equivalence; CLI tests
 
-Done when: `python -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult` prints a valid itinerary with transfers, and `--city tokyo --days 3 --age adult` still works.
+Done when: `python3 -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult` prints a valid itinerary with transfers, and `--city tokyo --days 3 --age adult` still works.
 
 ## Phase 4B: Interests and local web UI
 
@@ -69,7 +69,19 @@ Goal: a local web page where the user picks cities, days, age group, and interes
 - [x] P4B.5 `web/index.html` and `web/app.js`: Step 1 trip (city chips, days steppers, age chips), Step 2 interest bubble pool (toggle, counter, Clear, Skip, Continue), Step 3 itinerary (day cards, transfer rows, tags, totals, banner), loading and error states; no drop-down
 - [x] P4B.6 Manual UI checklist (Design_Doc Section 16.4) run and logged on the board
 
-Done when: `python -m travelplanner.server` serves the page, the whole flow works in a browser, the server tests pass, and the checklist is logged.
+Done when: `python3 -m travelplanner.server` serves the page, the whole flow works in a browser, the server tests pass, and the checklist is logged.
+
+## Phase 5B: Walkthrough notebook
+
+Goal: an optional, deterministic notebook that explains one traveller's use of the existing pipeline. This work adds no package behavior or runtime dependency. Complete it before resuming the remaining Phase 5 experiment and report items.
+
+- [x] P5B.1 Docs first: PRD deliverable and FR-18, design section and repo layout, optional notebook-only stack entries, board decisions/status, and this roadmap phase
+- [x] P5B.2 Exact interest matching: regression test for tag-only non-match; shared category-only helper; README and docs aligned; full suite passes
+- [ ] P5B.3 Build fixed-scenario notebook with public API, explanations, tables, maps, animation, and comparisons; run from root and `notebooks/`
+- [x] P5B.4 Add standard-library notebook structure/API/scenario tests and optional `nbconvert` execution test
+- [x] P5B.5 Sync README, changelog, board, memory, and measured test count
+
+Done when: notebook and full test suite pass, both launch locations work, visual checks and consistency checks are recorded, and project records are current.
 
 ## Phase 5: Evaluation and report
 

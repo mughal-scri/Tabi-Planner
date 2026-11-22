@@ -12,19 +12,21 @@ Keep the stack as small as the project. Nothing outside this list without the ow
 | Core libraries | Standard library only: `heapq`, `math`, `json`, `dataclasses`, `itertools`, `argparse`, `http.server`, `random` (experiments only), `urllib` and `threading` (server tests only) | No install friction; nothing to explain |
 | Data | One master JSON dataset (`data/japan_travel_dataset.json`, about 250 KB, 12 cities and 135 places), owner-supplied | No API keys, offline, loads in milliseconds with `json` |
 | Testing | `pytest` | Standard, small |
-| Figures (optional) | Matplotlib | Only for E1 and E2 charts or an optional route plot |
+| Figures (optional) | Matplotlib | Optional experiment charts and the worked-example notebook |
+| Walkthrough notebook (optional, notebook-only) | Jupyter `notebook` and Matplotlib | Runs the worked example offline; neither is needed by the package, CLI, server, or tests |
 | Command-line interface | `argparse` | Quick runs, scripting, and experiments |
 | Web UI | One page of plain HTML, CSS, and JavaScript in `web/` (no framework, no build step, no CDN, system fonts, inline SVG icons), served by the standard library `http.server` on `127.0.0.1` with a four-route JSON API | Gives the interest-bubble selector with zero setup; works offline; small enough to explain |
 
-NumPy is not needed. The search is pure Python and runs in well under a second per day.
+The planner does not use NumPy directly; Matplotlib may install it as a transitive notebook dependency. The search is pure Python and runs in well under a second per day.
 
 ## 2. Dependencies
+
+Notebook tools are optional and installed separately from `requirements-notebook.txt`; they are not package, CLI, server, or CI dependencies. The file pins `notebook==7.6.5` and `matplotlib==3.10.9`.
 
 `requirements.txt`:
 
 ```
-pytest
-matplotlib      # optional, only for experiments figures
+pytest==9.0.2
 ```
 
 Pin exact versions in `requirements.txt` when the environment is first created, and keep them pinned.
@@ -32,16 +34,17 @@ Pin exact versions in `requirements.txt` when the environment is first created, 
 ## 3. Setup and commands
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 
 pytest -q                                              # all tests
 pytest -q tests/test_astar.py                          # one module
-python -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult      # multi-city
-python -m travelplanner.cli --city tokyo --days 3 --age senior --algorithm greedy
-python -m travelplanner.experiments                    # E1, E2, and E3 tables
-python -m travelplanner.server                         # local web UI at http://127.0.0.1:8000
+python3 -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult      # multi-city
+python3 -m travelplanner.cli --city tokyo --days 3 --age senior --algorithm greedy
+python3 -m travelplanner.experiments                    # E1, E2, and E3 tables
+python3 -m travelplanner.server                         # local web UI at http://127.0.0.1:8000
+python3 -m notebook notebooks/Tabi_Planner_Walkthrough.ipynb  # optional; install requirements-notebook.txt into this interpreter first
 ```
 
 `pytest.ini`:

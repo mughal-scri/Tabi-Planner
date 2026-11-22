@@ -21,6 +21,7 @@ It runs from the command line or from a small local web page. It is deliberately
 5. Preferences: let the user pick interest categories as bubbles and steer the plan toward them without changing the search algorithm.
 6. A simple, accessible local web page for the whole flow (trip, interests, itinerary); the CLI keeps working.
 7. Minimal effort and minimal explaining: small codebase, simple interfaces, two people can work in parallel.
+8. Give teammates a worked-example notebook that walks one traveller through the existing planning pipeline without adding planner behaviour.
 
 ## 3. Non-goals
 
@@ -71,6 +72,7 @@ It runs from the command line or from a small local web page. It is deliberately
 | FR-15 | Provide a local web page with three steps: trip (cities, days, age group), interests (bubble pool), itinerary |
 | FR-16 | The interest pool shows only categories that exist in the chosen cities, as toggle bubbles (each with an on/off state), multi-select, with Clear and Skip; no drop-down anywhere |
 | FR-17 | Provide a local JSON API for the page (cities, category pool, plan); it binds to localhost only |
+| FR-18 | Provide an optional worked-example notebook that reuses the public package API to explain one traveller's trip and planning pipeline; it adds no package or application behaviour |
 
 ## 7. Non-functional requirements
 
@@ -96,6 +98,11 @@ It runs from the command line or from a small local web page. It is deliberately
 - Every multi-city plan has a transfer at each city change, with the first day in the new city starting at 09:00 plus the transfer time.
 - `pytest -q` passes.
 - The owner can explain the project in under two minutes using the 30-second brief and the justification table in `Design_Doc.md`.
+- A teammate can follow the worked-example notebook through the pipeline without opening package source files; all displayed plan values come from package calls.
+
+## 8A. Deliverable
+
+- `notebooks/Tabi_Planner_Walkthrough.ipynb`: an optional worked-example notebook for one fixed multi-city traveller scenario. It explains existing behavior and adds no package behavior.
 
 ## 9. Course fit
 

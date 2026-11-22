@@ -4,17 +4,13 @@ from pathlib import Path
 
 from .astar import plan_day
 from .config import Config
-from .expert import apply_rules
+from .expert import apply_rules, matches_interest
 from .greedy import plan_day_greedy
 from .knowledge import DatasetBundle, intercity, load_dataset_bundle, to_clock
 from .models import DayPlan, Plan, Profile
 
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "data" / "japan_travel_dataset.json"
-
-
-def _matches_interest(place, interests) -> bool:
-    return place.category in interests or bool(set(place.tags).intersection(interests))
 
 
 def plan_trip(
@@ -193,7 +189,7 @@ def format_plan(plan: Plan) -> str:
             marks = []
             if place.location_scope == "nearby_day_trip":
                 marks.append("day trip")
-            if _matches_interest(place, plan.profile.interests):
+            if matches_interest(place, plan.profile.interests):
                 marks.append("matches interest")
             if place.souvenir >= plan.souvenir_boost_threshold:
                 marks.append("souvenirs")
@@ -247,7 +243,7 @@ def plan_to_dict(plan: Plan) -> dict:
                 "travel_min": stop.travel_min,
                 "duration_min": place.duration_min,
                 "souvenir": place.souvenir,
-                "matches_interest": _matches_interest(place, plan.profile.interests),
+                "matches_interest": matches_interest(place, plan.profile.interests),
                 "day_trip": place.location_scope == "nearby_day_trip",
             })
         days.append({

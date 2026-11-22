@@ -47,6 +47,14 @@ def test_r5_and_r6_additive_values_and_empty_interests_do_nothing():
     assert [p.value for p in preferred["candidates"]] == [9, 12, 17]
 
 
+def test_r6_does_not_boost_a_tag_only_interest_match():
+    tagged_only = Place("tagged", "Tagged", 35.0, 139.0, 7, 2, 60,
+                        540, 1080, "low", "temple", tags=("shrine",))
+    result = apply_rules([tagged_only], "adult", ("shrine",), Config())
+    assert result["candidates"][0].value == tagged_only.attraction + tagged_only.souvenir
+    assert "R6" not in result["fired"]
+
+
 def test_rule_order_explanations_and_age_group_interface():
     rules = default_rules(Config())
     assert [rule.rule_id for rule in rules] == ["R1", "R2", "R3", "R5", "R6", "R4"]

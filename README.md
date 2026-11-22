@@ -62,7 +62,7 @@ The expert system runs these six rules once, in order: **R1** sets the daily win
 ### Planning values and limits
 
 - Daily windows start at 09:00: youth 10 hours, adult 8 hours, senior 6 hours. Senior travel time is multiplied by 1.3.
-- Base place value is `attraction + souvenir`. A souvenir score of 3 or higher adds 2; a match to a selected interest adds 8. Interests match the place category or one of its tags.
+- Base place value is `attraction + souvenir`. A souvenir score of 3 or higher adds 2; a match to a selected interest adds 8. Interests match the exact place category id; tags do not create matches. Fine-grained categories such as `museum` and `art_museum` are separate.
 - A* ranks states by `value so far + optimistic remaining value`. Its fractional-knapsack bound ignores travel time, so it can overestimate remaining value while preserving an upper bound.
 - A* considers up to 20 candidates per day by default. If more remain, it searches the top 20 by value per duration and marks that day's result approximate.
 - The planner schedules days in route order, one at a time. The total value across multiple days is not guaranteed to be globally optimal.
@@ -84,7 +84,7 @@ git clone https://github.com/mughal-scri/Tabi-Planner.git
 cd Tabi-Planner
 python3 -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 ```
 
 ---
@@ -96,13 +96,13 @@ python -m pip install -r requirements.txt
 Start the local server:
 
 ```bash
-python -m travelplanner.server
+python3 -m travelplanner.server
 ```
 
 Open <http://127.0.0.1:8000>. You can also choose a port with `--port`:
 
 ```bash
-python -m travelplanner.server --port 8080
+python3 -m travelplanner.server --port 8080
 ```
 
 ### Command line
@@ -110,26 +110,26 @@ python -m travelplanner.server --port 8080
 Plan a three-day adult trip to Tokyo:
 
 ```bash
-python -m travelplanner.cli --city tokyo --days 3 --age adult
+python3 -m travelplanner.cli --city tokyo --days 3 --age adult
 ```
 
 Plan an ordered Tokyo and Kyoto route:
 
 ```bash
-python -m travelplanner.cli --route tokyo:3,kyoto:2 --age adult
+python3 -m travelplanner.cli --route tokyo:3,kyoto:2 --age adult
 ```
 
 Prioritize temples, gardens, and markets:
 
 ```bash
-python -m travelplanner.cli --city kyoto --days 2 --age senior --interests temple,garden,market
+python3 -m travelplanner.cli --city kyoto --days 2 --age senior --interests temple,garden,market
 ```
 
 Choose the search algorithm:
 
 ```bash
-python -m travelplanner.cli --city osaka --days 2 --age youth --algorithm astar
-python -m travelplanner.cli --city osaka --days 2 --age youth --algorithm greedy
+python3 -m travelplanner.cli --city osaka --days 2 --age youth --algorithm astar
+python3 -m travelplanner.cli --city osaka --days 2 --age youth --algorithm greedy
 ```
 
 ### CLI options
@@ -151,10 +151,23 @@ python -m travelplanner.cli --city osaka --days 2 --age youth --algorithm greedy
 Run the test suite with:
 
 ```bash
-python -m pytest -q
+python3 -m pytest -q
 ```
 
 GitHub Actions runs the suite on pushes and pull requests. Tests cover search, expert rules, planning, dataset validation, CLI behavior, and the local server.
+
+---
+
+## 📓 Walkthrough notebook
+
+Install the optional notebook tools into the Python environment used by the Jupyter kernel, then launch Jupyter with that same interpreter:
+
+```bash
+python3 -m pip install -r requirements-notebook.txt
+python3 -m notebook notebooks/Tabi_Planner_Walkthrough.ipynb
+```
+
+The notebook follows one adult traveller across Tokyo, Kyoto, and Osaka. It explains the expert rules, A* day search, transfers, interest bonuses, maps, and a route animation using the same package API as the CLI. Notebook tools are optional and are not needed for the planner, web app, or tests.
 
 ---
 
@@ -175,9 +188,11 @@ Tabi-Planner/
 │   ├── planner.py     # Multi-day and multi-city planning
 │   └── server.py      # Local HTTP server and JSON API
 ├── web/               # Browser interface
+├── notebooks/         # Optional worked-example notebook
 ├── tests/             # Pytest suite
 ├── .github/workflows/ # Continuous integration
 ├── requirements.txt
+├── requirements-notebook.txt  # Optional notebook-only tools
 └── LICENSE
 ```
 
