@@ -144,6 +144,16 @@ python3 -m travelplanner.cli --city osaka --days 2 --age youth --algorithm greed
 | `--algorithm` | `astar` or `greedy` | `astar` |
 | `--data` | Dataset JSON path | `data/japan_travel_dataset.json` |
 
+## 📊 Experiments and report notes
+
+Run the offline E1, E2, and E3 comparisons against the included dataset:
+
+```bash
+python3 -m travelplanner.experiments
+```
+
+The command prints the measured tables. It also writes `results/fig_e1.png` and `results/fig_e2.png` when optional Matplotlib is installed. The current measured results and report outline are in [results/phase5_report_notes.md](results/phase5_report_notes.md). The dataset is still unverified, so its place scores, opening windows, and coordinates are estimates.
+
 ---
 
 ## 🧪 Tests

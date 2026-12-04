@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added offline E1, E2, and E3 experiment tables and measured Phase 5 report notes; optional E1/E2 figures are generated when Matplotlib is installed.
 - Added an optional worked-example notebook for the existing five-day, multi-city planning pipeline, with tables, maps, and an animated day route.
 - Made interest matching exact on category id throughout the expert system and planner; tag-only matches no longer receive an R6 bonus.
 - Added notebook structure and optional execution tests without adding notebook dependencies to CI.

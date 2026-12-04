@@ -2,7 +2,7 @@
 
 The shared whiteboard. Every agent reads this before starting and updates it before stopping (protocol: `RULES.md` Section 8). Newest log entries go at the top of the Activity Log.
 
-**Last updated:** 2026-11-22 by Codex (walkthrough notebook)
+**Last updated:** 2026-12-04 by Codex (Phase 5 experiments)
 
 ---
 
@@ -25,11 +25,11 @@ The shared whiteboard. Every agent reads this before starting and updates it bef
 | 3 | `greedy.py` and `astar.py` (M3, M2) | DONE | 88 passed | 2026-11-14 | Oracle verified on 30 seeded cases; all 36 real city/age runs under 1 sec |
 | 4 | `planner.py` and `cli.py` | DONE | 116 passed | 2026-11-14 | Multi-city pipeline, formatted output, route/interest validation, CLI |
 | 4B | Interests and local web UI (`server.py`, `web/`) | DONE | 125 passed | 2026-11-14 | API and browser flow complete; checklist logged, spoken screen-reader output not manually verified |
-| 5B | Worked-example notebook | IN PROGRESS | 130 passed, 1 skipped | 2026-11-22 | Notebook structure checks pass; execution and visual review await optional dependencies, which could not be installed in this environment |
-| 5 | `experiments.py`, report material | NOT STARTED | 0 | n/a | E1, E2, E3 |
+| 5B | Worked-example notebook | IN PROGRESS | 133 passed, 1 skipped | 2026-12-04 | P5B.3 notebook exists and structural checks pass; execution and visual review await optional notebook dependencies |
+| 5 | `experiments.py`, report material | IN PROGRESS | 3 experiment tests; suite 133 passed, 1 skipped | 2026-12-04 | P5.1, P5.4, P5.5 done; P5.2 figures unavailable without Matplotlib; P5.3 data verification remains owner-controlled; P5.6 skipped per owner |
 | 6 | Optional extras | NOT STARTED | 0 | n/a | Only after Phase 5 |
 
-Full-suite test count: **130 passed, 1 skipped** (`python3 -m pytest -q`); the optional notebook execution test skipped because `nbconvert` is unavailable. Existing server tests required localhost socket permission. `.venv/bin/pytest` is unavailable in this workspace.
+Full-suite test count: **133 passed, 1 skipped** (`python3 -m pytest -q` with localhost socket permission); the optional notebook execution test skipped because `nbconvert`, `nbclient`, and Matplotlib are unavailable. `.venv/bin/pytest` is unavailable in this workspace.
 
 ## 3. Repo map
 
@@ -47,7 +47,7 @@ travelplanner/greedy.py        M3 greedy value-per-minute baseline
 travelplanner/planner.py       Multi-city `plan_trip` and `format_plan`
 travelplanner/cli.py           `--route` and `--city/--days` command-line entry point
 travelplanner/server.py        localhost JSON API and fixed-whitelist static server, stdlib only
-travelplanner/experiments.py   (planned)
+travelplanner/experiments.py   E1 (A* vs Greedy), E2 (rules on/off), E3 (interest boost 0/8); printed tables and optional figures
 data/japan_travel_dataset.json owner-supplied master dataset, 12 cities, 135 places, verified=false
 tests/test_models_config.py
 tests/test_knowledge.py
@@ -57,11 +57,12 @@ tests/test_greedy.py
 tests/test_planner.py
 tests/test_cli.py
 tests/test_server.py
+tests/test_experiments.py      E1/E2/E3 output and comparison checks
 web/index.html, web/styles.css, web/app.js   three-step interest-bubble itinerary UI, plain HTML/CSS/JS
 notebooks/Tabi_Planner_Walkthrough.ipynb  optional five-day worked example
 requirements-notebook.txt       pinned, optional notebook-only dependencies
 tests/test_notebook.py          stdlib structural checks; optional nbconvert execution
-results/                       output directory
+results/                       phase5_report_notes.md; optional figures not generated (Matplotlib unavailable)
 README.md, CHANGELOG.md, requirements.txt, pytest.ini, .gitignore
 ```
 
@@ -149,6 +150,13 @@ python3 -m pip install -r requirements-notebook.txt && jupyter notebook notebook
 - **Late-start days:** R4 uses the nominal day start, so a late arrival day just finds fewer feasible places in the search; do not add a second filter for it.
 
 ## 9. Activity log (newest first)
+
+### 2026-12-04 | Codex | Build Phase 5 experiments and report notes
+- Did: added offline E1/E2/E3 experiment runner, optional figure generation, regression checks, README instructions, and measured report notes. Notebook contents and structural tests are present; execution and visual checks remain pending because optional Jupyter/Matplotlib packages are unavailable. Kept dataset verification flags unchanged and skipped Viva Check as instructed.
+- Files: `travelplanner/experiments.py`, `tests/test_experiments.py`, `results/phase5_report_notes.md`, `README.md`, `CHANGELOG.md`, `DOCS/Roadmap.md`, `DOCS/PROJECT_MEMORY.md`, this board.
+- Verified: `python3 -m pytest -q` -> 133 passed, 1 skipped (full suite required localhost socket permission); `python3 -m pytest -q tests/test_experiments.py` -> 3 passed; `python3 -m travelplanner.experiments` -> E1/E2/E3 tables printed, exit 0, figures omitted because Matplotlib is unavailable; scoped `git diff --check` on task files passed.
+- Notes: E1 A* met or beat Greedy in all 36 city/age runs; all were under 1 second. E2 node counts do not always shrink, so the report records that. P5.3 needs owner confirmation of official-source facts; data stays unverified. P5.6 was explicitly skipped. Whole-repo `git diff --check` reports pre-existing trailing whitespace in `.gitignore`; unrelated `.gitignore` and Jupyter workspace changes were left untouched.
+- Next: with the optional notebook environment, execute and visually review P5B.3; owner verifies demo-city data for P5.3.
 
 ### 2026-11-22 | Codex | Diagnose notebook kernel import failure
 - Did: moved Matplotlib imports out of the core setup cell so the dataset, `cfg`, profile, and planner APIs initialize before plotting; added a kernel-specific install diagnostic and instructions to launch Jupyter with the same interpreter.

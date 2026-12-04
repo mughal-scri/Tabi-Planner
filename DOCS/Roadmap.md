@@ -83,18 +83,22 @@ Goal: an optional, deterministic notebook that explains one traveller's use of t
 
 Done when: notebook and full test suite pass, both launch locations work, visual checks and consistency checks are recorded, and project records are current.
 
+P5B.3 notebook content and structural checks exist. Execution from both locations and visual review remain pending because optional `nbconvert`, `nbclient`, and Matplotlib are unavailable in this environment.
+
 ## Phase 5: Evaluation and report
 
 Goal: the two experiments and the material for the report and viva.
 
-- [ ] P5.1 `experiments.py`: E1 (A* vs Greedy over 12 cities x 3 age groups, plus sample multi-city routes), E2 (rules on and off), and E3 (interest boost 0 versus 8) as printed tables
+- [x] P5.1 `experiments.py`: E1 (A* vs Greedy over 12 cities x 3 age groups, plus sample multi-city routes), E2 (rules on and off), and E3 (interest boost 0 versus 8) as printed tables
 - [ ] P5.2 Optional figures `results/fig_e1.png` and `results/fig_e2.png`
 - [ ] P5.3 Verify the dataset (hours, coordinates, durations) against official sources for the cities used in the demo and set their `verified` flags
-- [ ] P5.4 README: what it is, setup, run, test
-- [ ] P5.5 Report notes: architecture, algorithm justification table, E1 and E2 results (use real numbers only)
-- [ ] P5.6 Viva check: owner can answer the questions in `PROJECT_MEMORY.md` without notes
+- [x] P5.4 README: what it is, setup, run, test
+- [x] P5.5 Report notes: architecture, algorithm justification table, E1 and E2 results (use real numbers only)
+- [ ] P5.6 Viva check: owner can answer the questions in `PROJECT_MEMORY.md` without notes (skipped per owner instruction)
 
 Done when: tests pass, tables exist, and the demo cities' data is verified.
+
+P5.1, P5.4, and P5.5 are complete. P5.2 figures are optional and were not generated because Matplotlib is unavailable. P5.3 remains pending: dataset facts and `verified` flags require owner confirmation against official sources. P5.6 was skipped at the owner's instruction.
 
 ## Phase 6: Optional extras
 

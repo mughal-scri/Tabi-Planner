@@ -2,7 +2,7 @@
 
 **Purpose:** the compact, current handoff for a new agent. Read this after `RULES.md` and `AGENT_BOARD.md`; do **not** scan the repository to learn project state. This is a memory aid, not a replacement for `Design_Doc.md`.
 
-**Snapshot:** 2026-11-22. Phases 1 to 4B are complete. Phase 5B's walkthrough notebook and exact-category matching fix are implemented; notebook execution and visual review remain unverified because optional Jupyter/Matplotlib dependencies could not be installed in the current environment. Full suite: 130 passed, 1 skipped with `python3 -m pytest -q`.
+**Snapshot:** 2026-12-04. Phases 1 to 4B are complete. Phase 5B's notebook source and structure checks exist, but execution and visual review remain pending because optional Jupyter/Matplotlib dependencies are unavailable. Phase 5's E1/E2/E3 runner, README instructions, and measured report notes are implemented; figures are not generated without Matplotlib. P5.3 dataset verification remains owner-controlled, and P5.6 Viva Check was skipped per owner instruction. Full suite: 133 passed, 1 skipped with `python3 -m pytest -q` (localhost permission required for server tests).
 
 ---
 
@@ -27,8 +27,8 @@ Authority order: owner instruction, `Design_Doc.md`, `PRD.md`, `Roadmap.md`, the
 | Phase 3 search (A*, Greedy) | **Complete** | A* matched brute force on 30 seeded cases; 36 real city/age runs all under 1 second |
 | Phase 4 pipeline (multi-city) and CLI | **Complete** | Multi-city transfers, validations, formatter, CLI; tests cover 1/3/5-day plans and all age groups |
 | Phase 4B interests UI (bubble pool, local web page) | **Complete** | API and page tests pass; all seven browser checklist items logged in `AGENT_BOARD.md` |
-| Phase 5B worked-example notebook | **In progress** | Notebook and structural tests exist; execution test skips without optional `nbconvert`; run and visual review remain |
-| Phase 5 evaluation and report | Not started | |
+| Phase 5B worked-example notebook | **In progress** | Notebook source and structural checks exist; execution test skips without optional notebook dependencies; both launch locations and visual review remain unverified |
+| Phase 5 evaluation and report | **In progress** | E1/E2/E3 tables and tests, README instructions, and `results/phase5_report_notes.md` complete; optional figures and owner dataset verification remain; Viva Check skipped per owner |
 | Phase 6 optional extras | Not started | Only after Phase 5 |
 
 **What the project is:** a travel planner for Japan (command line and a local web page). Input: an ordered route (1 to 5 cities, 1 to 5 days each, at most 10 days; for example `tokyo:3,kyoto:2,osaka:2`) or a single city with days, plus an age group (youth, adult, senior), and optionally interest categories picked as bubbles (for example shrines, markets). Output: a day-by-day itinerary that maximizes total value (attractions plus souvenirs) within each day's time limit and opening hours, with a transfer between consecutive cities. An expert system sets limits by age group and boosts places in the chosen categories (R6); A* searches each day; Greedy is the comparison baseline. Utility-based agent; no learning. Data: `data/japan_travel_dataset.json` (12 cities, 135 places, unverified).
@@ -78,7 +78,7 @@ Implemented files are listed in the current repo map in `AGENT_BOARD.md`. The ro
 ## Commands
 
 ```bash
-python3 -m pytest -q                     # 129 passed, 1 skipped (current full-suite run)
+python3 -m pytest -q                     # 133 passed, 1 skipped (2026-12-04; localhost permission required)
 python3 -m travelplanner.cli --route tokyo:3,kyoto:2,osaka:2 --age adult
 python3 -m travelplanner.cli --city tokyo --days 3 --age adult
 python3 -m travelplanner.server          # http://127.0.0.1:8000
@@ -93,7 +93,7 @@ Test plan (targets, not results): models/config, knowledge, expert, A* (brute-fo
 
 ## Current handoff
 
-Next: finish **Phase 5B** by installing optional notebook dependencies into the Jupyter kernel environment, running from the repository root and `notebooks/`, inspecting the rendered figures and animation, and recording the results. The full suite's structural checks pass (130 passed, 1 skipped). Then continue Phase 5 evaluation and report material. The web server loads a validated city/category bundle once at startup and shares it with `plan_trip`, avoiding a dataset read for every request. It listens only on 127.0.0.1, serves a fixed file whitelist, and rejects request bodies over 64 KB. All seven browser checklist items are logged; item 3's AX name/state and live-region semantics were checked, but spoken screen-reader output was not manually verified.
+Next: execute the Phase 5B notebook from the repository root and `notebooks/` with optional `requirements-notebook.txt` dependencies, then inspect its figures and animation. Phase 5 experiment tables and report notes are in `results/phase5_report_notes.md`; `python3 -m travelplanner.experiments` reruns the measured E1/E2/E3 tables. Generate optional E1/E2 figures when Matplotlib is available. P5.3 requires owner verification of the demo-city dataset against official sources before changing any verified flags. P5.6 Viva Check is intentionally skipped per owner instruction. The full suite passed 133 tests with 1 optional notebook skip; localhost socket permission was needed for server tests. The web server loads a validated city/category bundle once at startup and shares it with `plan_trip`, avoiding a dataset read for every request. It listens only on 127.0.0.1, serves a fixed file whitelist, and rejects request bodies over 64 KB. All seven browser checklist items are logged; item 3's AX name/state and live-region semantics were checked, but spoken screen-reader output was not manually verified.
 
 Items needing the owner (do not guess): OI-1 instructor approval of the project; OI-3 verification of the dataset's hours, coordinates, and durations (scores are editorial estimates); and OI-6 discussion with the instructor about the search-algorithm request. OI-5 is closed with exact category matching (D-026). OI-2 and OI-4 are closed.
 
